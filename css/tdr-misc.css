@@ -198,6 +198,17 @@ h3.subheader {
     color: var(--wtb-accent);
 }
 
+.wtb-box__card a.phonelink {
+  color: #fff;
+  text-decoration: none  !important;;
+}
+
+@media (max-width: 600px) {
+  .wtb-box__card a.phonelink {
+    text-decoration: underline;
+  }
+}
+
 /* Mobile: one column */
 
 @media (max-width: 900px) {
