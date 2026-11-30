@@ -23,6 +23,12 @@
   margin-top: 0
 }
 
+@media (max-width: 500px) {
+  span.break_on_mobile {
+    display: block;
+  }
+}
+
 h3.subheader {
   text-align: center;
   text-transform: uppercase;
@@ -63,9 +69,6 @@ h3.subheader {
   text-align: center;
   font-size: 12px;
   letter-spacing: .3px;
-}
-
-.tickets_below_calendar {
   display: flex;
   max-width: 900px;
   margin: 10px auto 0 auto;
@@ -81,6 +84,21 @@ h3.subheader {
 .tickets_below_calendar span {
   padding-top: 3px
 }
+
+@media (max-width: 500px) {
+  span.break_on_mobile {
+    display: block;
+  }
+  .tickets_below_calendar {
+    display:block;
+    text-align: center;
+  }
+  .tickets_below_calendar span {
+    display:block;
+    margin-top:-10px;
+  }
+}
+
 
 /******** WTB BOX: ways to buy ********/
 
