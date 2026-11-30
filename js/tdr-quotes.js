@@ -5,6 +5,9 @@
    * Quotes Slider
    * Google Sheets + Simple Fade
    *
+   * Bold and italic applied with Google Sheets
+   * formatting carry over, in both columns.
+   *
    * Supported HTML entered directly into Google Sheets:
    *
    * <br>
@@ -100,19 +103,116 @@
   };
 
   // ------------------------------------------------------------
+  // SHEET FORMATTING
+  // ------------------------------------------------------------
+
+  /**
+   * Converts one cell into safe HTML, adding the
+   * bold and italic applied in Google Sheets.
+   *
+   * A cell has an overall format, plus optional "runs"
+   * for parts of its text. Each run lasts until the
+   * next one starts, and inherits any setting it
+   * doesn't specify from the cell.
+   */
+  const parseCell = cell => {
+    const text =
+      cell?.formattedValue || '';
+
+    const cellFormat =
+      cell?.effectiveFormat?.textFormat || {};
+
+    const runs = [
+      ...(cell?.textFormatRuns || []),
+    ];
+
+    // Cover any text before the first run.
+    if (!runs.length || runs[0].startIndex > 0) {
+      runs.unshift({});
+    }
+
+    // Trim by position so run positions stay accurate.
+    const trimStart =
+      text.length - text.trimStart().length;
+
+    const trimEnd =
+      text.trimEnd().length;
+
+    const html =
+      runs
+        .map((run, index) => {
+          // The API omits startIndex when it's 0.
+          const start =
+            Math.max(run.startIndex || 0, trimStart);
+
+          const end =
+            Math.min(
+              runs[index + 1]?.startIndex ?? text.length,
+              trimEnd
+            );
+
+          if (start >= end) {
+            return '';
+          }
+
+          let part =
+            richText(text.slice(start, end));
+
+          if (run.format?.italic ?? cellFormat.italic) {
+            part = `<em>${part}</em>`;
+          }
+
+          if (run.format?.bold ?? cellFormat.bold) {
+            part = `<strong>${part}</strong>`;
+          }
+
+          return part;
+        })
+        .join('');
+
+    // Text without typed tags, for reading time.
+    const plainText =
+      text
+        .replace(
+          /<\/?(?:em|strong|i|b|br)\s*\/?>/gi,
+          ' '
+        )
+        .trim();
+
+    return {
+      html,
+      length: plainText.length,
+    };
+  };
+
+  // ------------------------------------------------------------
   // GET QUOTES
   // ------------------------------------------------------------
 
   const getQuotes = async () => {
-    const range =
-      encodeURIComponent(
-        `${config.sheetName}!A:B`
-      );
+    /**
+     * The simpler "values" endpoint returns plain text
+     * only, so request cell data along with formatting.
+     */
+    const params =
+      new URLSearchParams({
+        ranges:
+          `${config.sheetName}!A:B`,
+
+        fields:
+          'sheets.data.rowData.values(' +
+          'formattedValue,' +
+          'effectiveFormat.textFormat(bold,italic),' +
+          'textFormatRuns(startIndex,format(bold,italic))' +
+          ')',
+
+        key:
+          config.apiKey,
+      });
 
     const url =
       `https://sheets.googleapis.com/v4/spreadsheets/` +
-      `${config.sheetId}/values/${range}` +
-      `?key=${encodeURIComponent(config.apiKey)}`;
+      `${config.sheetId}?${params}`;
 
     // Optional call: browsers without AbortSignal.timeout
     // fetch with no time limit instead of failing.
@@ -132,7 +232,7 @@
       await response.json();
 
     const rows =
-      data.values || [];
+      data.sheets?.[0]?.data?.[0]?.rowData || [];
 
     /**
      * First row contains:
@@ -144,12 +244,16 @@
     return rows
       .slice(1)
       .map(row => {
-        return {
-          quote:
-            String(row[0] || '').trim(),
+        const quote =
+          parseCell(row.values?.[0]);
 
-          author:
-            String(row[1] || '').trim(),
+        const author =
+          parseCell(row.values?.[1]);
+
+        return {
+          quote: quote.html,
+          author: author.html,
+          length: quote.length,
         };
       })
       .filter(item => item.quote);
@@ -214,14 +318,15 @@
     /**
      * innerHTML is intentional here.
      *
-     * richText() escapes everything first and only
-     * restores our explicitly allowed formatting tags.
+     * parseCell() runs all sheet text through richText(),
+     * which escapes everything first and only restores
+     * our explicitly allowed formatting tags.
      */
     elements.quote.innerHTML =
-      richText(quote.quote);
+      quote.quote;
 
     elements.author.innerHTML =
-      richText(quote.author);
+      quote.author;
 
     elements.author.hidden =
       !quote.author;
@@ -258,16 +363,9 @@
   // ------------------------------------------------------------
 
   const getDisplayTime = item => {
-    // Don't count formatting tags as reading time.
-    const text =
-      item.quote.replace(
-        /<\/?(?:em|strong|i|b|br)\s*\/?>/gi,
-        ' '
-      );
-
     return Math.max(
       config.displayDuration,
-      text.length * config.durationPerCharacter
+      item.length * config.durationPerCharacter
     );
   };
 
