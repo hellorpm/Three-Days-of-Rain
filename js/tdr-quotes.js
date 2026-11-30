@@ -24,7 +24,7 @@
 
   const config = {
     sheetId:
-      '19QAEno8goOYyxhKlsl3Q8SpZRmsWZXRYaazUUkrJIjk',
+      '1C64FsfoxaKCvtEVciCeZi3yTnqryDbvtB3EdSzqNWqM',
 
     sheetName:
       'Quotes',
@@ -32,11 +32,18 @@
     apiKey:
       'AIzaSyDbiZYZBlzvpHdDUWtVs76H3akcKuD-qQE',
 
-    // How long each quote stays visible.
+    // Minimum time each quote stays fully visible.
     displayDuration: 5000,
+
+    // Reading time per character. Longer quotes
+    // stay up longer than displayDuration.
+    durationPerCharacter: 60,
 
     // Must roughly match CSS transition duration.
     fadeDuration: 700,
+
+    // Give up on Google Sheets after this long.
+    fetchTimeout: 8000,
   };
 
   // ------------------------------------------------------------
@@ -46,6 +53,13 @@
   let quotes = [];
   let currentIndex = 0;
   let timer = null;
+  let elements = null;
+
+  // Visitors who prefer reduced motion get no fade.
+  const reducedMotion =
+    window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    );
 
   // ------------------------------------------------------------
   // SAFE RICH TEXT
@@ -100,8 +114,13 @@
       `${config.sheetId}/values/${range}` +
       `?key=${encodeURIComponent(config.apiKey)}`;
 
+    // Optional call: browsers without AbortSignal.timeout
+    // fetch with no time limit instead of failing.
     const response =
-      await fetch(url);
+      await fetch(url, {
+        signal:
+          AbortSignal.timeout?.(config.fetchTimeout),
+      });
 
     if (!response.ok) {
       throw new Error(
@@ -118,7 +137,7 @@
     /**
      * First row contains:
      *
-     * QUOTE | AUTHOR/PUBLICATION
+     * Column A: QUOTE | Column B: SOURCE
      *
      * So skip it.
      */
@@ -137,47 +156,74 @@
   };
 
   // ------------------------------------------------------------
+  // GET ELEMENTS
+  // ------------------------------------------------------------
+
+  /**
+   * Returns null if the slider isn't on this page,
+   * or if its markup is incomplete.
+   */
+  const getElements = () => {
+    const container =
+      document.querySelector(
+        '#quotes-slider'
+      );
+
+    if (!container) {
+      return null;
+    }
+
+    const found = {
+      container,
+
+      item:
+        container.querySelector(
+          '.quotes-slider__item'
+        ),
+
+      quote:
+        container.querySelector(
+          '.quotes-slider__quote'
+        ),
+
+      author:
+        container.querySelector(
+          '.quotes-slider__author'
+        ),
+    };
+
+    if (Object.values(found).some(element => !element)) {
+      console.warn(
+        `${MODULE} Slider markup is incomplete.`,
+        found
+      );
+
+      container.hidden = true;
+
+      return null;
+    }
+
+    return found;
+  };
+
+  // ------------------------------------------------------------
   // RENDER QUOTE
   // ------------------------------------------------------------
 
-  const renderQuote = (
-    container,
-    quote
-  ) => {
-    const quoteElement =
-      container.querySelector(
-        '.quotes-slider__quote'
-      );
-
-    const authorElement =
-      container.querySelector(
-        '.quotes-slider__author'
-      );
-
-    if (
-      !quoteElement ||
-      !authorElement
-    ) {
-      return;
-    }
-
+  const renderQuote = quote => {
     /**
      * innerHTML is intentional here.
      *
      * richText() escapes everything first and only
      * restores our explicitly allowed formatting tags.
      */
-    quoteElement.innerHTML =
+    elements.quote.innerHTML =
       richText(quote.quote);
 
-    if (quote.author) {
-      authorElement.innerHTML =
-        `${richText(quote.author)}`;
-    } else {
-      authorElement.innerHTML = '';
-    }
+    elements.author.innerHTML =
+      richText(quote.author);
 
-    authorElement.hidden =
+    elements.author.hidden =
       !quote.author;
   };
 
@@ -185,22 +231,12 @@
   // SHOW FIRST QUOTE
   // ------------------------------------------------------------
 
-  const showInitialQuote = container => {
-    const item =
-      container.querySelector(
-        '.quotes-slider__item'
-      );
-
-    if (!item || !quotes.length) {
-      return;
-    }
-
+  const showInitialQuote = () => {
     renderQuote(
-      container,
-      quotes[0]
+      quotes[currentIndex]
     );
 
-    container.classList.remove(
+    elements.container.classList.remove(
       'is-loading'
     );
 
@@ -210,7 +246,7 @@
      */
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        item.classList.add(
+        elements.item.classList.add(
           'is-visible'
         );
       });
@@ -218,67 +254,107 @@
   };
 
   // ------------------------------------------------------------
+  // DISPLAY TIME
+  // ------------------------------------------------------------
+
+  const getDisplayTime = item => {
+    // Don't count formatting tags as reading time.
+    const text =
+      item.quote.replace(
+        /<\/?(?:em|strong|i|b|br)\s*\/?>/gi,
+        ' '
+      );
+
+    return Math.max(
+      config.displayDuration,
+      text.length * config.durationPerCharacter
+    );
+  };
+
+  // ------------------------------------------------------------
+  // SCHEDULE NEXT QUOTE
+  // ------------------------------------------------------------
+
+  /**
+   * The wait covers the current quote's fade-in
+   * (if any) plus its time fully visible.
+   */
+  const scheduleNextQuote = () => {
+    const fadeIn =
+      reducedMotion.matches
+        ? 0
+        : config.fadeDuration;
+
+    timer =
+      window.setTimeout(
+        nextQuote,
+        fadeIn +
+        getDisplayTime(quotes[currentIndex])
+      );
+  };
+
+  // ------------------------------------------------------------
+  // ADVANCE QUOTE
+  // ------------------------------------------------------------
+
+  const advanceQuote = () => {
+    currentIndex =
+      (currentIndex + 1) %
+      quotes.length;
+
+    renderQuote(
+      quotes[currentIndex]
+    );
+  };
+
+  // ------------------------------------------------------------
   // NEXT QUOTE
   // ------------------------------------------------------------
 
-  const nextQuote = container => {
-    const item =
-      container.querySelector(
-        '.quotes-slider__item'
-      );
+  const nextQuote = () => {
+    // Switch instantly, with no blank gap.
+    if (reducedMotion.matches) {
+      advanceQuote();
+      scheduleNextQuote();
 
-    if (
-      !item ||
-      quotes.length <= 1
-    ) {
       return;
     }
 
     // Fade current quote out.
-    item.classList.remove(
+    elements.item.classList.remove(
       'is-visible'
     );
 
-    window.setTimeout(() => {
+    timer =
+      window.setTimeout(() => {
 
-      currentIndex =
-        (currentIndex + 1) %
-        quotes.length;
+        advanceQuote();
 
-      renderQuote(
-        container,
-        quotes[currentIndex]
-      );
+        // Fade new quote in.
+        requestAnimationFrame(() => {
+          elements.item.classList.add(
+            'is-visible'
+          );
+        });
 
-      // Fade new quote in.
-      requestAnimationFrame(() => {
-        item.classList.add(
-          'is-visible'
-        );
-      });
+        scheduleNextQuote();
 
-    }, config.fadeDuration);
+      }, config.fadeDuration);
   };
 
   // ------------------------------------------------------------
   // START ROTATION
   // ------------------------------------------------------------
 
-  const startRotation = container => {
-    if (quotes.length <= 1) {
-      return;
-    }
-
+  const startRotation = () => {
     stopRotation();
 
-    timer =
-      window.setInterval(
-        () => {
-          nextQuote(container);
-        },
-        config.displayDuration +
-        config.fadeDuration
-      );
+    // Restores the quote if we stopped mid fade-out.
+    elements.item.classList.add(
+      'is-visible'
+    );
+
+    scheduleNextQuote();
   };
 
   // ------------------------------------------------------------
@@ -286,11 +362,7 @@
   // ------------------------------------------------------------
 
   const stopRotation = () => {
-    if (!timer) {
-      return;
-    }
-
-    window.clearInterval(timer);
+    window.clearTimeout(timer);
 
     timer = null;
   };
@@ -299,17 +371,12 @@
   // VISIBILITY
   // ------------------------------------------------------------
 
-  const handleVisibility = container => {
-    document.addEventListener(
-      'visibilitychange',
-      () => {
-        if (document.hidden) {
-          stopRotation();
-        } else {
-          startRotation(container);
-        }
-      }
-    );
+  const handleVisibility = () => {
+    if (document.hidden) {
+      stopRotation();
+    } else {
+      startRotation();
+    }
   };
 
   // ------------------------------------------------------------
@@ -317,14 +384,13 @@
   // ------------------------------------------------------------
 
   const init = async () => {
-    const container =
-      document.querySelector(
-        '#quotes-slider'
-      );
+    elements = getElements();
 
-    if (!container) {
+    if (!elements) {
       return;
     }
+
+    const { container } = elements;
 
     container.classList.add(
       'is-loading'
@@ -336,8 +402,7 @@
         await getQuotes();
 
       console.log(
-        `${MODULE} Loaded ${quotes.length} quote(s).`,
-        quotes
+        `${MODULE} Loaded ${quotes.length} quote(s).`
       );
 
       if (!quotes.length) {
@@ -348,26 +413,18 @@
 
       currentIndex = 0;
 
-      showInitialQuote(container);
+      showInitialQuote();
 
-      /**
-       * Respect reduced-motion preference.
-       *
-       * First quote remains displayed but
-       * automatic rotation is disabled.
-       */
-      const reducedMotion =
-        window.matchMedia(
-          '(prefers-reduced-motion: reduce)'
-        ).matches;
+      if (quotes.length > 1) {
+        document.addEventListener(
+          'visibilitychange',
+          handleVisibility
+        );
 
-      if (
-        !reducedMotion &&
-        quotes.length > 1
-      ) {
-        startRotation(container);
-
-        handleVisibility(container);
+        // Don't start the clock in a background tab.
+        if (!document.hidden) {
+          scheduleNextQuote();
+        }
       }
 
     } catch (error) {

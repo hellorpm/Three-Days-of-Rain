@@ -3,13 +3,24 @@
    ============================================================ */
 
 .quotes-slider {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   width: 100%;
   max-width: 1000px;
+  min-height: 231px;
   margin: 0 auto;
+  padding: 36px 25px 48px;
+  color: #fff;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   text-align: center;
-  padding: 0 25px 110px;
-  line-height: 1;
-  min-height: 255px;
+}
+
+/* display: flex above would otherwise override the hidden attribute */
+.quotes-slider[hidden],
+.quotes-slider__author[hidden] {
+  display: none;
 }
 
 .quotes-slider__item {
@@ -25,22 +36,41 @@
 }
 
 .quotes-slider__quote {
-  margin: 0;
   position: relative;
-  font-size: 42px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 37px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
-.quotes-slider__quote:before,
-.quotes-slider__quote:after {
-  content: '"';
-  display: inline-block;
+/* Inline (not inline-block) so a mark can't wrap away from its word */
+.quotes-slider__quote::before {
+  content: "\201C";
+}
+
+.quotes-slider__quote::after {
+  content: "\201D";
 }
 
 .quotes-slider__author {
   display: block;
-  margin-top: 19px;
+  margin-top: 25px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
   font-style: normal;
-  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 /* Optional loading state */
@@ -57,16 +87,18 @@
   }
 }
 
-@media (max-width: 940px) {
-    .quotes-slider {
-        padding: 0 25px 55px;
-    }
-    .quotes-slider__quote {
-        font-size: 30px;
-        line-height: 1;
-    }
-    .quotes-slider__author {
-        font-size: 20px;
-    }
+@media (max-width: 600px) {
+  .quotes-slider {
+    min-height: 220px;
+    padding: 32px 20px;
+  }
 
+  .quotes-slider__quote {
+    font-size: 26px;
+  }
+
+  .quotes-slider__author {
+    margin-top: 18px;
+    font-size: 13px;
+  }
 }
