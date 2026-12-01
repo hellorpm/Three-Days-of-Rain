@@ -13,7 +13,8 @@
      *
      *   <script>
      *   window.TDR_NAV = {
-     *       lines: ['The Pulitzer Prize Finalist On', 'Broadway for 16 Weeks Only'],
+     *       lines_desktop: ['The Pulitzer Prize Finalist On', 'Broadway for 16 Weeks Only'],
+     *       lines_mobile:  ['Pulitzer Prize Finalist', '16 Weeks Only'],
      *       ticketsUrl: 'https://example.com/tickets',   // '' = no button
      *       ticketsLabel: 'Get Tickets',                 // optional
      *       links: [
@@ -24,8 +25,12 @@
      *   };
      *   </script>
      *
-     * - lines:        one or two lines of centered text (an array; a single
-     *                 string also works). Empty = no center text.
+     * - lines_desktop: one or two lines of centered text shown above 680px
+     *                 (an array; a single string also works).
+     * - lines_mobile: the same, shown at 680px and below.
+     *                 If only one of the two is given, it is used at all
+     *                 widths. The older single `lines` setting still works as
+     *                 a fallback for both. Empty = no center text.
      * - ticketsUrl:   '' (or missing) means the button is not printed.
      * - ticketsLabel: button text. Defaults to "Get Tickets".
      * - links:        slide-out menu items, in order. The link matching the
@@ -155,10 +160,25 @@
     // CONTENT FROM CONFIG
     // ------------------------------------------------------------
 
-    const lines =
-        toArray(config.lines)
+    const cleanLines = value =>
+        toArray(value)
             .map(line => String(line).trim())
             .filter(Boolean);
+
+    const fallbackLines = cleanLines(config.lines);
+    const desktopSource = cleanLines(config.lines_desktop);
+    const mobileSource = cleanLines(config.lines_mobile);
+
+    // If only one set is given, use it at both widths.
+    const desktopLines =
+        desktopSource.length ? desktopSource :
+        mobileSource.length ? mobileSource :
+        fallbackLines;
+
+    const mobileLines =
+        mobileSource.length ? mobileSource :
+        desktopSource.length ? desktopSource :
+        fallbackLines;
 
     const ticketsUrl =
         safeUrl(config.ticketsUrl);
@@ -192,13 +212,26 @@
 
     // The title and link wrappers are always printed (even when empty) so the
     // three-column layout keeps the center text centered.
+    // Both sets of lines are printed; tdr-header.css shows one per width
+    // (display: none also hides the other from screen readers).
     const title = el('div', 'tdr-header-title');
 
-    lines.forEach(text => {
-        const line = el('span', 'tdr-header-line');
-        line.textContent = text;
-        title.append(line);
-    });
+    const buildLineSet = (className, setLines) => {
+        const set = el('span', `tdr-header-lines ${className}`);
+
+        setLines.forEach(text => {
+            const line = el('span', 'tdr-header-line');
+            line.textContent = text;
+            set.append(line);
+        });
+
+        return set;
+    };
+
+    title.append(
+        buildLineSet('tdr-header-lines-desktop', desktopLines),
+        buildLineSet('tdr-header-lines-mobile', mobileLines)
+    );
 
     const linkWrap = el('div', 'tdr-header-link');
 

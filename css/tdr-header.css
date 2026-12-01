@@ -109,6 +109,16 @@ html.tdr-no-nav body::before {
     display: block;
 }
 
+/* Desktop / mobile text (navbar.js prints both; one is shown per width). */
+
+.tdr-header-lines {
+    display: block;
+}
+
+.tdr-header-lines-mobile {
+    display: none;
+}
+
 .tdr-header-link {
     justify-self: end;
 }
@@ -167,6 +177,14 @@ html.tdr-no-nav body::before {
 
     :root {
         --tdr-header-h: 64px;
+    }
+
+    .tdr-header-lines-desktop {
+        display: none;
+    }
+
+    .tdr-header-lines-mobile {
+        display: block;
     }
 
     .tdr-header {
