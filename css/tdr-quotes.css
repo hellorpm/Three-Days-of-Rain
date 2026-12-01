@@ -10,7 +10,7 @@
   width: 100%;
   max-width: 1000px;
   margin: 0 auto;
-  padding: 0;
+  padding: 56px 0;
   color: #fff;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   text-align: center;
@@ -22,7 +22,25 @@
   display: none;
 }
 
+/* Center the slider vertically in its Squarespace code block */
+.sqs-block:has(#quotes-slider) {
+  justify-content: center;
+}
+
+/* Let the section's height come from the slider (its padding plus
+   the tallest quote), not from Squarespace's grid rows, which grow
+   with the screen width. Uses the quotes section's ID. */
+[data-section-id="6b0da728fd5e3954b323753d"] .fluid-engine {
+  grid-template-rows: repeat(7, minmax(0, auto));
+  row-gap: 0;
+}
+
+/* min-height is set by tdr-quotes.js to fit the tallest quote;
+   shorter quotes are centered inside that space. */
 .quotes-slider__item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   margin: 0;
   padding: 0;
 
@@ -46,7 +64,7 @@
   font-style: normal;
   font-weight: 400;
   letter-spacing: normal;
-  line-height: 1.3;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
@@ -86,10 +104,14 @@
   }
 }
 
-@media (max-width: 600px) {
+/* Matches Squarespace's mobile layout breakpoint */
+@media (max-width: 767px) {
   .quotes-slider {
-    min-height: 220px;
-    padding: 32px 20px;
+    padding: 36px 20px;
+  }
+
+  [data-section-id="6b0da728fd5e3954b323753d"] .fluid-engine {
+    grid-template-rows: repeat(6, minmax(0, auto));
   }
 
   .quotes-slider__quote {

@@ -332,6 +332,84 @@
       !quote.author;
   };
 
+    // ------------------------------------------------------------
+  // RESERVE HEIGHT
+  // ------------------------------------------------------------
+
+  /**
+   * Sizes the item to fit the tallest quote at the current
+   * width, so the section doesn't change height (and shift
+   * the page) as quotes of different lengths rotate in.
+   *
+   * Each quote is rendered into a hidden copy of the item
+   * that has the same width as the real one.
+   */
+  const reserveHeight = () => {
+    const { item } = elements;
+
+    item.style.minHeight = '';
+
+    const probe =
+      item.cloneNode(true);
+
+    probe.classList.remove('is-visible');
+    probe.setAttribute('aria-hidden', 'true');
+
+    Object.assign(probe.style, {
+      position: 'absolute',
+      top: '0',
+      left: '0',
+      width: `${item.offsetWidth}px`,
+      visibility: 'hidden',
+      pointerEvents: 'none',
+    });
+
+    item.parentElement.appendChild(probe);
+
+    const probeQuote =
+      probe.querySelector('.quotes-slider__quote');
+
+    const probeAuthor =
+      probe.querySelector('.quotes-slider__author');
+
+    let tallest = 0;
+
+    for (const quote of quotes) {
+      probeQuote.innerHTML = quote.quote;
+      probeAuthor.innerHTML = quote.author;
+      probeAuthor.hidden = !quote.author;
+
+      tallest =
+        Math.max(tallest, probe.offsetHeight);
+    }
+
+    probe.remove();
+
+    item.style.minHeight = `${tallest}px`;
+  };
+
+  /**
+   * Re-measure when the width changes (not on height-only
+   * resizes, like a mobile toolbar showing or hiding).
+   */
+  let lastWidth = 0;
+  let resizeFrame = null;
+
+  const handleResize = () => {
+    cancelAnimationFrame(resizeFrame);
+
+    resizeFrame =
+      requestAnimationFrame(() => {
+        const width =
+          elements.item.offsetWidth;
+
+        if (width !== lastWidth) {
+          lastWidth = width;
+          reserveHeight();
+        }
+      });
+  };
+
   // ------------------------------------------------------------
   // SHOW FIRST QUOTE
   // ------------------------------------------------------------
@@ -510,6 +588,18 @@
       }
 
       currentIndex = 0;
+
+      reserveHeight();
+      lastWidth = elements.item.offsetWidth;
+
+      window.addEventListener(
+        'resize',
+        handleResize
+      );
+
+      // Re-measure once web fonts finish loading,
+      // since they can change line breaks.
+      document.fonts?.ready.then(reserveHeight);
 
       showInitialQuote();
 
