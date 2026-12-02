@@ -38,6 +38,7 @@ h3.subheader {
 
 .tickets_above_calendar {
   text-align: center;
+  font-family: var(--body-font-font-family);
 }
 
 /* calendar box */
