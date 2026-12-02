@@ -141,7 +141,7 @@
 	color: inherit;
     font-size: 26px;
     font-weight: 400;
-    font-family: 'avenir next' !important;
+	font-family: var(--heading-font-font-family);
 	line-height: 1.5;
 }
 
