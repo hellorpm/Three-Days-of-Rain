@@ -38,7 +38,8 @@ h3.subheader {
 
 .tickets_above_calendar {
   text-align: center;
-  font-family: var(--body-font-font-family);
+  font-family: var(--heading-font-font-family);
+  letter-spacing: .1px;
 }
 
 /* calendar box */
@@ -68,13 +69,13 @@ h3.subheader {
 
 .tickets_below_calendar {
   text-align: center;
-  font-size: 12px;
-  letter-spacing: .3px;
   display: flex;
   max-width: 900px;
   margin: 10px auto 0 auto;
   gap: 7px;
   justify-content: center;
+  font-family: var(--heading-font-font-family);
+  letter-spacing: .1px;
 }
 
 .tickets_below_calendar img {
@@ -164,6 +165,7 @@ h3.subheader {
     font-size: clamp(14px, 1.3vw, 18px);
     letter-spacing: 0.04em;
     line-height: 1.35;
+	font-family: var(--heading-font-font-family);
 }
 
 .wtb-box__text-lg {
