@@ -186,6 +186,19 @@ h3.subheader {
     font-weight: 600;
 }
 
+.wtb-box__card .theatre {
+  display: flex;
+  align-items: center;      /* centers the logo and the name vertically */
+  justify-content: center;  /* keeps the pair centered like the rest of the card */
+  gap: 0.5em;               /* space between logo and name */
+}
+
+.wtb-box__card .theatre img {
+  flex: none;               /* stops the logo from shrinking */
+  width: 1.25em;            /* sizes the logo to the text */
+  height: auto;
+}
+
 /* "TBD" slots stay empty for now; fill the <p> in when the info is ready. */
 .wtb-box__text--tbd:empty {
     min-height: 1.35em;
