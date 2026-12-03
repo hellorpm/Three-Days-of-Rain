@@ -32,17 +32,10 @@
     // ------------------------------------------------------------
 
     const config = {
-        sheetId:
-            '1C64FsfoxaKCvtEVciCeZi3yTnqryDbvtB3EdSzqNWqM',
-
-        sheetName:
-            'FAQs',
-
-        apiKey:
-            'AIzaSyDbiZYZBlzvpHdDUWtVs76H3akcKuD-qQE',
-
-        selector:
-            '#tdr-faq',
+        sheetId: '1C64FsfoxaKCvtEVciCeZi3yTnqryDbvtB3EdSzqNWqM',
+        sheetName: 'FAQs',
+        apiKey: 'AIzaSyDbiZYZBlzvpHdDUWtVs76H3akcKuD-qQE',
+        selector: '#tdr-faq',
 
         // false = opening one answer closes the others.
         allowMultiple:
