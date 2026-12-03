@@ -45,7 +45,7 @@
 .tdr-cast__grid {
     --tdr-cast-gap: 20px;
     --tdr-cast-columns: 4;          /* set by JS: cast size, max 4 */
-    --tdr-cast-card-max: 360px;     /* widest a card may grow */
+    --tdr-cast-card-max: 270px;     /* widest a card may grow */
 
     display: flex;
     flex-wrap: wrap;
