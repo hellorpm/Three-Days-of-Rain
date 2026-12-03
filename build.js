@@ -20,8 +20,8 @@ const CSS = [
 	"css/tdr-quotes.css",
 	"css/tdr-header.css",
 	"css/tdr-menu.css",
-	//   'css/tdr-cast.css',
-	//   'css/tdr-creative.css',
+	"css/tdr-cast.css",
+	"css/tdr-creative.css",
 	"css/tdr-misc.css",
 ];
 
@@ -31,8 +31,8 @@ const JS = [
 	"js/tdr-quotes.js",
 	"js/navbar.js", // must come before tdr-menu.js (builds the markup it wires up)
 	"js/tdr-menu.js",
-	//   'js/tdr-cast.js',
-	//   'js/tdr-creative.js'
+	"js/tdr-cast.js",
+	"js/tdr-creative.js",
 ];
 
 // Source files that are deliberately NOT in the bundles (loaded separately).

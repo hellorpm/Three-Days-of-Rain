@@ -27,7 +27,7 @@
     // ------------------------------------------------------------
 
     const config = {
-        sheetId: '19QAEno8goOYyxhKlsl3Q8SpZRmsWZXRYaazUUkrJIjk',
+        sheetId: '1C64FsfoxaKCvtEVciCeZi3yTnqryDbvtB3EdSzqNWqM',
         sheetName: 'Creative',
         apiKey: 'AIzaSyDbiZYZBlzvpHdDUWtVs76H3akcKuD-qQE',
         range: 'A:J',
@@ -115,167 +115,16 @@
     // ------------------------------------------------------------
 
     /**
-     * Automatically places the final word of a name
-     * onto the second line while PRESERVING approved
-     * inline HTML.
+     * Names are shown exactly as entered (approved inline HTML
+     * allowed). Long names wrap naturally; to force a line break,
+     * put <br> in the Sheet, e.g.
      *
-     * Example:
-     *
-     * JOHN SMITH
-     *
-     * becomes:
-     *
-     * JOHN
-     * <span class="tdr-creative__last-name">
-     *     SMITH
-     * </span>
-     *
-     *
-     * JOHN <small>Mc</small>LANE
-     *
-     * becomes:
-     *
-     * JOHN
-     * <span class="tdr-creative__last-name">
-     *     <small>Mc</small>LANE
-     * </span>
-     *
-     *
-     * If <br> is manually supplied in the Sheet,
-     * preserve the client's formatting exactly.
+     * 101 PRODUCTIONS, LTD.<br>CHRISTOPHER TAGGART
      */
-
     const formatName = value => {
 
-        const raw =
-            cleanText(value);
-
-
-        if (!raw) {
-            return '';
-        }
-
-
-        // --------------------------------------------------------
-        // MANUAL LINE BREAK
-        // --------------------------------------------------------
-
-        if (
-            /<br\s*\/?>/i.test(raw)
-        ) {
-
-            return safeInlineHtml(
-                raw
-            );
-        }
-
-
-        // --------------------------------------------------------
-        // FIND LAST SPACE OUTSIDE HTML TAGS
-        // --------------------------------------------------------
-
-        let lastSpace =
-            -1;
-
-        let insideTag =
-            false;
-
-
-        for (
-            let index = 0;
-            index < raw.length;
-            index++
-        ) {
-
-            const character =
-                raw[index];
-
-
-            if (
-                character === '<'
-            ) {
-
-                insideTag =
-                    true;
-
-                continue;
-            }
-
-
-            if (
-                character === '>'
-            ) {
-
-                insideTag =
-                    false;
-
-                continue;
-            }
-
-
-            if (
-                !insideTag &&
-                /\s/.test(character)
-            ) {
-
-                lastSpace =
-                    index;
-            }
-        }
-
-
-        // --------------------------------------------------------
-        // SINGLE-WORD NAME
-        // --------------------------------------------------------
-
-        if (
-            lastSpace === -1
-        ) {
-
-            return safeInlineHtml(
-                raw
-            );
-        }
-
-
-        // --------------------------------------------------------
-        // SPLIT ORIGINAL MARKUP
-        // --------------------------------------------------------
-
-        const first =
-            raw
-                .slice(
-                    0,
-                    lastSpace
-                )
-                .trim();
-
-
-        const last =
-            raw
-                .slice(
-                    lastSpace + 1
-                )
-                .trim();
-
-
-        if (
-            !first ||
-            !last
-        ) {
-
-            return safeInlineHtml(
-                raw
-            );
-        }
-
-
-        return (
-            `${safeInlineHtml(first)}` +
-            `<br>` +
-            `<span class="tdr-creative__last-name">` +
-                `${safeInlineHtml(last)}` +
-            `</span>`
+        return safeInlineHtml(
+            value
         );
     };
 
@@ -329,6 +178,19 @@
     // ------------------------------------------------------------
     // PER ROW
     // ------------------------------------------------------------
+
+    /**
+     * PER ROW values: One, Two, Three, Four (or 1–6), or
+     * "Single Line" = a row of one with the role and the
+     * name side by side instead of stacked.
+     */
+    const isSingleLine = value => {
+
+        return /^single[\s-]*line$/i.test(
+            String(value || '').trim()
+        );
+    };
+
 
     const parsePerRow = value => {
 
@@ -893,6 +755,11 @@
                     parsePerRow(
                         row[9]
                     ),
+
+                singleLine:
+                    isSingleLine(
+                        row[9]
+                    ),
             }))
 
             .filter(person =>
@@ -917,9 +784,15 @@
             people.length
         ) {
 
-            const requestedCount =
+            const singleLine =
                 people[index]
-                    .perRow || 1;
+                    .singleLine;
+
+            const requestedCount =
+                singleLine
+                    ? 1
+                    : people[index]
+                        .perRow || 1;
 
 
             const groupPeople =
@@ -946,6 +819,8 @@
             groups.push({
                 people:
                     groupPeople,
+
+                singleLine,
             });
 
 
@@ -1078,9 +953,20 @@
                                 .join('');
 
 
+                        const classes = [
+                            'tdr-creative__row',
+                            `tdr-creative__row--${count}`,
+                            group.singleLine
+                                ? 'tdr-creative__row--single-line'
+                                : '',
+                        ]
+                            .filter(Boolean)
+                            .join(' ');
+
+
                         return `
                             <div
-                                class="tdr-creative__row"
+                                class="${classes}"
                                 style="--creative-columns: ${count};"
                             >
                                 ${cards}
@@ -1219,7 +1105,7 @@
                                     data-creative-nav="prev"
                                     aria-label="Previous biography: ${esc(people[previousIndex].name)}"
                                 >
-                                    <span aria-hidden="true">‹</span>
+                                    <span aria-hidden="true">&lsaquo;</span>
                                 </button>
                             `
                             : ''
@@ -1234,7 +1120,7 @@
                                     data-creative-nav="next"
                                     aria-label="Next biography: ${esc(people[nextIndex].name)}"
                                 >
-                                    <span aria-hidden="true">›</span>
+                                    <span aria-hidden="true">&rsaquo;</span>
                                 </button>
                             `
                             : ''
@@ -1339,7 +1225,7 @@
 
 
         target.innerHTML =
-            '<p class="tdr-creative-modal__bio-loading">Loading…</p>';
+            '<p class="tdr-creative-modal__bio-loading">Loading&hellip;</p>';
 
 
         try {
@@ -1788,6 +1674,95 @@
 
 
     // ------------------------------------------------------------
+    // MARKUP
+    // ------------------------------------------------------------
+
+    /**
+     * The Squarespace code block only needs:
+     *
+     * <div id="tdr-creative"></div>
+     *
+     * The grid and the modal are created here if they aren't
+     * already on the page. The modal is appended to <body> so
+     * Squarespace's section wrappers can't clip or offset it.
+     */
+    const ensureMarkup = container => {
+
+        container.classList.add(
+            'tdr-creative'
+        );
+
+        if (
+            !container.querySelector(
+                '.tdr-creative__grid'
+            )
+        ) {
+            const grid =
+                document.createElement(
+                    'div'
+                );
+
+            grid.className =
+                'tdr-creative__grid';
+
+            container.appendChild(
+                grid
+            );
+        }
+
+        if (
+            document.querySelector(
+                '#tdr-creative-modal'
+            )
+        ) {
+            return;
+        }
+
+        const modal =
+            document.createElement(
+                'div'
+            );
+
+        modal.id =
+            'tdr-creative-modal';
+
+        modal.className =
+            'tdr-creative-modal';
+
+        modal.setAttribute(
+            'aria-hidden',
+            'true'
+        );
+
+        modal.innerHTML = `
+            <div class="tdr-creative-modal__overlay"></div>
+
+            <div
+                class="tdr-creative-modal__dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="tdr-creative-modal-name"
+            >
+                <button
+                    class="tdr-creative-modal__close"
+                    type="button"
+                    aria-label="Close biography"
+                >
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div class="tdr-creative-modal__content"></div>
+            </div>
+        `;
+
+        document.body.appendChild(
+            modal
+        );
+    };
+
+
+    // ------------------------------------------------------------
     // INIT
     // ------------------------------------------------------------
 
@@ -1803,6 +1778,11 @@
             if (!container) {
                 return;
             }
+
+
+            ensureMarkup(
+                container
+            );
 
 
             container.setAttribute(

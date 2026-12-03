@@ -42,9 +42,9 @@ the updated `dist/` files along with your source changes.
 | Calendar | `tdr-calendar.js/.css` | `#tdr-calendar` | `Calendar` (A:G) |
 | Header bar & slide-out menu | `navbar.js`, `tdr-header.css`, `tdr-menu.js/.css` | built by `navbar.js` (none needed on the page) | none (see *Navbar config*) |
 | FAQs | `tdr-faqs.js/.css` | `#tdr-faq` | `FAQs` (A:B) |
-| Cast | `tdr-cast-creative.js/.css` | `#tdr-cast` (modal: `#tdr-cast-modal`) | `Cast` (A:J) |
-| Creative team | `tdr-creative.js/.css` | `#tdr-creative` (modal: `#tdr-creative-modal`) | `Creative` (A:J) |
-| Shared styles | `tdr-new.css` | n/a | n/a |
+| Cast | `tdr-cast.js/.css` | `#tdr-cast` (modal built automatically) | `Cast` (A:J) |
+| Creative team | `tdr-creative.js/.css` | `#tdr-creative` (modal built automatically) | `Creative` (A:J) |
+| Misc page styles | `tdr-misc.css` | n/a | n/a |
 
 Each module quietly does nothing if its mount point isn't on the page, so it's
 safe to load the whole bundle on every page. Console messages are prefixed with
@@ -65,6 +65,36 @@ the ticketing site. Each date in the run is one sheet row:
 
 `tdr-calendar.js` also defines the small shared helper object (`window.TDR`) that
 it needs. No other module uses it.
+
+### Cast & creative team
+
+Each page needs only a code block with the mount point:
+`<div id="tdr-cast"></div>` and/or `<div id="tdr-creative"></div>`. The scripts
+build the grid and the bio popup themselves (the popup is appended to `<body>`).
+The "CAST" / "CREATIVE TEAM" headings are ordinary Squarespace text blocks.
+
+Both tabs share columns A–H: NAME, ROLE, INSTAGRAM, FACEBOOK, TWITTER (X), TIKTOK,
+YOUTUBE, WEBSITE. Then:
+
+| Tab | Col I | Col J |
+|---|---|---|
+| `Cast` | IMAGE URL (a Google Drive file link works) | BIO |
+| `Creative` | BIO | PER ROW |
+
+- **BIO** is a Google Doc URL (shared "Anyone with the link → Viewer") or plain
+  text typed into the cell. Anyone with a bio gets a clickable card that opens
+  the popup; the popup's arrows (and the ← → keys) step through everyone who has
+  a bio.
+- **NAME / ROLE** accept `<br>`, `<em>`, `<i>`, `<strong>`, `<b>`, `<small>`,
+  `<span>`. Names otherwise wrap naturally; use `<br>` to force a break (e.g.
+  `101 PRODUCTIONS, LTD.<br>CHRISTOPHER TAGGART`).
+- **PER ROW** (Creative) is read from the first person of each row and sets how
+  many people that row holds: `One`–`Four`, or `Single Line` (a row of one with the
+  role and name side by side). Rows are ignored under 768px wide (two columns,
+  then one column under 500px).
+- **Cast** shows at most 4 cards per row, centered, and 1 per row under 600px.
+- Colors and the font (`var(--heading-font-font-family)`) are CSS variables at
+  the top of `tdr-cast.css` and `tdr-creative.css`.
 
 ### Navbar config
 

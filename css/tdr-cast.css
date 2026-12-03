@@ -1,0 +1,533 @@
+/* ==========================================================
+   TDR — CAST
+   Grid of headshot cards (max 4 per row, 1 per row on phones)
+   plus the biography modal.
+   ========================================================== */
+
+.tdr-cast,
+.tdr-cast-modal {
+    --tdr-cast-font: var(--heading-font-font-family);
+
+    --tdr-cast-frame: #717a95;        /* card frame + label bar */
+    --tdr-cast-frame-text: #ffffff;
+
+    --tdr-cast-modal-bg: #f4f5f8;
+    --tdr-cast-modal-text: #233658;   /* site navy */
+    --tdr-cast-modal-accent: #717a95;
+    --tdr-cast-overlay: rgba(23, 31, 52, 0.88);
+    --tdr-cast-arrow: #ffffff;
+}
+
+.tdr-cast,
+.tdr-cast *,
+.tdr-cast-modal,
+.tdr-cast-modal * {
+    box-sizing: border-box;
+}
+
+.tdr-cast {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+}
+
+#tdr-cast.is-loading {
+    min-height: 20rem;
+}
+
+
+/* ----------------------------------------------------------
+   GRID
+   Flex rather than grid so a short last row stays centered.
+   ---------------------------------------------------------- */
+
+.tdr-cast__grid {
+    --tdr-cast-gap: 20px;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 36px var(--tdr-cast-gap);
+}
+
+.tdr-cast__card {
+    flex: 0 0 calc((100% - 3 * var(--tdr-cast-gap)) / 4);
+    min-width: 0;
+    max-width: 270px;
+    margin: 0;
+}
+
+
+/* ----------------------------------------------------------
+   CARD
+   ---------------------------------------------------------- */
+
+.tdr-cast__button {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 10px 10px 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--tdr-cast-frame);
+    color: var(--tdr-cast-frame-text);
+    font: inherit;
+    text-align: center;
+}
+
+button.tdr-cast__button {
+    cursor: pointer;
+}
+
+button.tdr-cast__button:focus-visible {
+    outline: 3px solid var(--tdr-cast-frame);
+    outline-offset: 4px;
+}
+
+.tdr-cast__image-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 5 / 6;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.tdr-cast__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.35s ease;
+}
+
+button.tdr-cast__button:hover .tdr-cast__image {
+    transform: scale(1.03);
+}
+
+.tdr-cast__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 4px 14px;
+}
+
+.tdr-cast__name {
+    margin: 0;
+    color: inherit;
+    font-family: var(--tdr-cast-font) !important;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+
+.tdr-cast__role {
+    margin: 3px 0 0;
+    color: inherit;
+    font-family: var(--tdr-cast-font) !important;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+
+/* ==========================================================
+   MODAL
+   ========================================================== */
+
+.tdr-cast-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px 80px;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
+}
+
+.tdr-cast-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.tdr-cast-modal__overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--tdr-cast-overlay);
+}
+
+.tdr-cast-modal__dialog {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 1050px;
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+
+    background: var(--tdr-cast-modal-bg);
+    color: var(--tdr-cast-modal-text);
+}
+
+body.tdr-cast-modal-open {
+    overflow: hidden;
+}
+
+
+/* ----------------------------------------------------------
+   MODAL CONTENT
+   ---------------------------------------------------------- */
+
+.tdr-cast-modal__inner {
+    display: grid;
+    grid-template-columns: minmax(220px, 34%) 1fr;
+    gap: 50px;
+    padding: 20px 60px 60px;
+}
+
+.tdr-cast-modal__photo {
+    width: 100%;
+    padding: 10px;
+    background: var(--tdr-cast-modal-accent);
+    align-self: start;
+}
+
+.tdr-cast-modal__photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tdr-cast-modal__name {
+    margin: 0;
+    text-align: left;
+    color: var(--tdr-cast-modal-text);
+    font-family: var(--tdr-cast-font) !important;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+/* A manual <br> in the sheet name is for the card only. */
+.tdr-cast-modal__name br {
+    display: none;
+}
+
+.tdr-cast-modal__name .tdr-cast__name-break::before {
+    content: " ";
+}
+
+.tdr-cast-modal__role {
+    margin: 8px 0 0;
+    text-align: left;
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--tdr-cast-modal-accent);
+    color: var(--tdr-cast-modal-accent);
+    font-family: var(--tdr-cast-font) !important;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.tdr-cast-modal__bio {
+    margin-top: 24px;
+}
+
+.tdr-cast-modal__bio,
+.tdr-cast-modal__bio p {
+    color: var(--tdr-cast-modal-text);
+    font-family: var(--tdr-cast-font) !important;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.tdr-cast-modal__bio p {
+    margin: 0 0 1em;
+}
+
+.tdr-cast-modal__bio p:last-child {
+    margin-bottom: 0;
+}
+
+.tdr-cast-modal__bio a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.tdr-cast-modal__bio-loading {
+    opacity: 0.6;
+}
+
+
+/* ----------------------------------------------------------
+   SOCIALS
+   ---------------------------------------------------------- */
+
+.tdr-cast-modal__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-top: 30px;
+}
+
+.tdr-cast-modal__socials a {
+    color: var(--tdr-cast-modal-text);
+    font-family: var(--tdr-cast-font) !important;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-decoration: underline;
+    text-transform: uppercase;
+}
+
+.tdr-cast-modal__socials a:hover,
+.tdr-cast-modal__socials a:focus-visible {
+    color: var(--tdr-cast-modal-accent);
+}
+
+
+/* ----------------------------------------------------------
+   CLOSE
+   ---------------------------------------------------------- */
+
+.tdr-cast-modal__close {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tdr-cast-modal-text);
+    cursor: pointer;
+}
+
+.tdr-cast-modal__close span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 2px;
+    background: currentColor;
+}
+
+.tdr-cast-modal__close span:first-child {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.tdr-cast-modal__close span:last-child {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+
+/* ----------------------------------------------------------
+   PREVIOUS / NEXT (sit on the overlay, outside the dialog)
+   ---------------------------------------------------------- */
+
+.tdr-cast-modal__nav {
+    pointer-events: none;
+}
+
+.tdr-cast-modal__arrow {
+    position: fixed;
+    top: 50%;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 70px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tdr-cast-arrow);
+    cursor: pointer;
+    pointer-events: auto;
+    transform: translateY(-50%);
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+.tdr-cast-modal__arrow span {
+    display: block;
+    font-family: Arial, sans-serif;
+    font-size: 64px;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.tdr-cast-modal__arrow--prev {
+    left: 14px;
+}
+
+.tdr-cast-modal__arrow--next {
+    right: 14px;
+}
+
+.tdr-cast-modal__arrow:hover,
+.tdr-cast-modal__arrow:focus-visible {
+    opacity: 0.7;
+}
+
+.tdr-cast-modal__arrow--prev:hover {
+    transform: translate(-4px, -50%);
+}
+
+.tdr-cast-modal__arrow--next:hover {
+    transform: translate(4px, -50%);
+}
+
+
+/* ==========================================================
+   TABLET
+   ========================================================== */
+
+@media (max-width: 900px) {
+
+    .tdr-cast__name {
+        font-size: 15px;
+    }
+
+    .tdr-cast__role {
+        font-size: 12px;
+    }
+
+    .tdr-cast-modal {
+        padding: 30px 60px;
+    }
+
+    .tdr-cast-modal__inner {
+        gap: 35px;
+        padding: 10px 40px 50px;
+    }
+
+    .tdr-cast-modal__name {
+        font-size: 34px;
+    }
+}
+
+
+/* ==========================================================
+   MOBILE — one card per row
+   ========================================================== */
+
+@media (max-width: 600px) {
+
+    .tdr-cast__grid {
+        gap: 28px;
+    }
+
+    .tdr-cast__card {
+        flex-basis: 100%;
+        max-width: 320px;
+    }
+
+    .tdr-cast__name {
+        font-size: 18px;
+    }
+
+    .tdr-cast__role {
+        font-size: 14px;
+    }
+
+    /* Single column: a manual <br> in the name isn't needed. */
+    .tdr-cast__name br {
+        display: none;
+    }
+
+    .tdr-cast__name .tdr-cast__name-break::before {
+        content: " ";
+    }
+
+    .tdr-cast-modal {
+        padding: 12px;
+    }
+
+    .tdr-cast-modal__dialog {
+        max-height: calc(100dvh - 24px);
+    }
+
+    .tdr-cast-modal__inner {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        padding: 0 25px 35px;
+    }
+
+    .tdr-cast-modal__photo {
+        width: 100%;
+        max-width: 280px;
+        margin: 0 auto;
+    }
+
+    .tdr-cast-modal__name {
+        font-size: 30px;
+    }
+
+    .tdr-cast-modal__role {
+        font-size: 15px;
+    }
+
+    .tdr-cast-modal__bio,
+    .tdr-cast-modal__bio p {
+        font-size: 16px;
+    }
+
+    /* No room beside the dialog: arrows sit on its edges. */
+    .tdr-cast-modal__arrow {
+        width: 24px;
+        height: 54px;
+        color: var(--tdr-cast-modal-text);
+    }
+
+    .tdr-cast-modal__arrow span {
+        font-size: 40px;
+    }
+
+    .tdr-cast-modal__arrow--prev {
+        left: 13px;
+    }
+
+    .tdr-cast-modal__arrow--next {
+        right: 13px;
+    }
+}
+
+
+/* ==========================================================
+   REDUCED MOTION
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tdr-cast__image,
+    .tdr-cast-modal,
+    .tdr-cast-modal__arrow {
+        transition: none;
+    }
+}

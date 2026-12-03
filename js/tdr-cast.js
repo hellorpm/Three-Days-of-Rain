@@ -26,7 +26,7 @@
     // ------------------------------------------------------------
 
     const config = {
-        sheetId: '19QAEno8goOYyxhKlsl3Q8SpZRmsWZXRYaazUUkrJIjk',
+        sheetId: '1C64FsfoxaKCvtEVciCeZi3yTnqryDbvtB3EdSzqNWqM',
         sheetName: 'Cast',
         apiKey: 'AIzaSyDbiZYZBlzvpHdDUWtVs76H3akcKuD-qQE',
         range: 'A:J',
@@ -893,7 +893,7 @@
                                 data-cast-nav="prev"
                                 aria-label="Previous biography: ${esc(people[previousIndex].name)}"
                             >
-                                <span aria-hidden="true">‹</span>
+                                <span aria-hidden="true">&lsaquo;</span>
                             </button>
                         `
                         : ''
@@ -908,7 +908,7 @@
                                 data-cast-nav="next"
                                 aria-label="Next biography: ${esc(people[nextIndex].name)}"
                             >
-                                <span aria-hidden="true">›</span>
+                                <span aria-hidden="true">&rsaquo;</span>
                             </button>
                         `
                         : ''
@@ -1031,7 +1031,7 @@
         // ----------------------------------------
 
         target.innerHTML =
-            '<p class="tdr-cast-modal__bio-loading">Loading…</p>';
+            '<p class="tdr-cast-modal__bio-loading">Loading&hellip;</p>';
 
         try {
 
@@ -1407,6 +1407,95 @@
 
 
     // ------------------------------------------------------------
+    // MARKUP
+    // ------------------------------------------------------------
+
+    /**
+     * The Squarespace code block only needs:
+     *
+     * <div id="tdr-cast"></div>
+     *
+     * The grid and the modal are created here if they aren't
+     * already on the page. The modal is appended to <body> so
+     * Squarespace's section wrappers can't clip or offset it.
+     */
+    const ensureMarkup = container => {
+
+        container.classList.add(
+            'tdr-cast'
+        );
+
+        if (
+            !container.querySelector(
+                '.tdr-cast__grid'
+            )
+        ) {
+            const grid =
+                document.createElement(
+                    'div'
+                );
+
+            grid.className =
+                'tdr-cast__grid';
+
+            container.appendChild(
+                grid
+            );
+        }
+
+        if (
+            document.querySelector(
+                '#tdr-cast-modal'
+            )
+        ) {
+            return;
+        }
+
+        const modal =
+            document.createElement(
+                'div'
+            );
+
+        modal.id =
+            'tdr-cast-modal';
+
+        modal.className =
+            'tdr-cast-modal';
+
+        modal.setAttribute(
+            'aria-hidden',
+            'true'
+        );
+
+        modal.innerHTML = `
+            <div class="tdr-cast-modal__overlay"></div>
+
+            <div
+                class="tdr-cast-modal__dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="tdr-cast-modal-name"
+            >
+                <button
+                    class="tdr-cast-modal__close"
+                    type="button"
+                    aria-label="Close biography"
+                >
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div class="tdr-cast-modal__content"></div>
+            </div>
+        `;
+
+        document.body.appendChild(
+            modal
+        );
+    };
+
+
+    // ------------------------------------------------------------
     // INIT
     // ------------------------------------------------------------
 
@@ -1420,6 +1509,10 @@
         if (!container) {
             return;
         }
+
+        ensureMarkup(
+            container
+        );
 
         container.setAttribute(
             'aria-busy',

@@ -1,20 +1,51 @@
 /* ============================================================
    TDR — CREATIVE
+   Rows of role + name credits (row size from the PER ROW
+   column) plus the biography modal.
    ============================================================ */
 
+.tdr-creative,
+.tdr-creative-modal {
+    --tdr-creative-font: var(--heading-font-font-family);
+    --tdr-creative-text: #000000;
+
+    --tdr-creative-modal-bg: #f4f5f8;
+    --tdr-creative-modal-text: #233658;   /* site navy */
+    --tdr-creative-modal-accent: #717a95; /* cast card frame */
+    --tdr-creative-overlay: rgba(23, 31, 52, 0.88);
+    --tdr-creative-arrow: #ffffff;
+}
+
+.tdr-creative,
+.tdr-creative *,
+.tdr-creative-modal,
+.tdr-creative-modal * {
+    box-sizing: border-box;
+}
+
 .tdr-creative {
-    width: 1350px;
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    padding-bottom: 2em;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px 2em;
+}
+
+#tdr-creative.is-loading {
+    min-height: 20rem;
 }
 
 .tdr-creative__grid {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 56px;
 }
+
+
+/* ------------------------------------------------------------
+   ROWS
+   Narrower rows pull their columns in toward the center
+   instead of stretching across the full width.
+   ------------------------------------------------------------ */
 
 .tdr-creative__row {
     display: grid;
@@ -23,15 +54,14 @@
             var(--creative-columns),
             minmax(0, 1fr)
         );
-    gap: 28px 8rem;
-    width: auto;
+    gap: 28px 1.25rem;
+    width: 100%;
     margin-inline: auto;
 }
 
-.tdr-creative__info {
-    font-family: 'avenir next' !important;
-    color: #333f48;
-}
+.tdr-creative__row--1 { max-width: 640px; }
+.tdr-creative__row--2 { max-width: 76%; }
+.tdr-creative__row--3 { max-width: 94%; }
 
 
 /* ------------------------------------------------------------
@@ -50,7 +80,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: inherit;
+    color: var(--tdr-creative-text);
     font: inherit;
     text-align: center;
 }
@@ -63,61 +93,66 @@ button.tdr-creative__button {
     cursor: default;
 }
 
-
-/* ------------------------------------------------------------
-   ROLE / NAME
-   ------------------------------------------------------------ */
+.tdr-creative__info {
+    color: var(--tdr-creative-text);
+    font-family: var(--tdr-creative-font) !important;
+}
 
 .tdr-creative__role {
-    margin: 0 0 2px;
-    font-size: clamp(26px, 2vw, 34px);
+    margin: 0 0 4px;
+    color: inherit;
+    font-family: var(--tdr-creative-font) !important;
+    font-size: clamp(11px, 1vw, 14px);
     font-weight: 400;
-    line-height: 1;
     letter-spacing: 0.04em;
+    line-height: 1.15;
     text-transform: uppercase;
-    color: #333f48;
-    font-family: 'avenir next' !important;
 }
 
 .tdr-creative__name {
     margin: 0;
-    font-size: clamp(28px, 2.2vw, 36px);
+    color: inherit;
+    font-family: var(--tdr-creative-font) !important;
+    font-size: clamp(15px, 1.5vw, 21px);
     font-weight: 700;
-    line-height: 0.95;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
     text-transform: uppercase;
-    color: #333f48;
-    font-family: 'avenir next' !important;
-}
-
-.tdr-creative__name span {
-    font-weight: 400;
-}
-
-.tdr-creative__name span.tdr-creative__last-name {
-    font-weight: 700;
 }
 
 
-/* One-person row: first + last name on same line */
-.tdr-creative__row[style*="--creative-columns: 1"] .tdr-creative__name br {
-    display: none;
+/* ------------------------------------------------------------
+   SINGLE LINE  (PER ROW = "Single Line")
+   Role and name side by side; wraps if there isn't room.
+   ------------------------------------------------------------ */
+
+.tdr-creative__row--single-line {
+    max-width: none;
 }
 
-.tdr-creative__row[style*="--creative-columns: 1"] .tdr-creative__last-name::before {
-    content: " ";
+.tdr-creative__row--single-line .tdr-creative__info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 0.5em;
 }
 
-/* Bio indication */
+.tdr-creative__row--single-line .tdr-creative__role {
+    margin: 0;
+}
+
+
+/* ------------------------------------------------------------
+   BIO INDICATION
+   ------------------------------------------------------------ */
 
 .tdr-creative__card--has-bio .tdr-creative__button {
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
+    transition: opacity 0.2s ease;
 }
 
 .tdr-creative__card--has-bio .tdr-creative__button:hover {
-    opacity: 0.65;
+    opacity: 0.6;
 }
 
 .tdr-creative__card--has-bio .tdr-creative__button:focus-visible {
@@ -133,30 +168,46 @@ button.tdr-creative__button {
 .tdr-creative-modal {
     position: fixed;
     inset: 0;
-    z-index: 99999;
-    display: none;
+    z-index: 10000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px 80px;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
 }
 
 .tdr-creative-modal.is-open {
-    display: block;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
 }
 
 .tdr-creative-modal__overlay {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--tdr-creative-overlay);
 }
 
 .tdr-creative-modal__dialog {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(900px, calc(100% - 40px));
-    max-height: calc(100vh - 60px);
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 860px;
+    max-height: calc(100dvh - 80px);
     overflow-y: auto;
-    transform: translate(-50%, -50%);
-    background: #f1efe5;
-    padding: 60px;
+
+    background: var(--tdr-creative-modal-bg);
+    color: var(--tdr-creative-modal-text);
 }
 
 body.tdr-creative-modal-open {
@@ -169,15 +220,17 @@ body.tdr-creative-modal-open {
    ------------------------------------------------------------ */
 
 .tdr-creative-modal__close {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    z-index: 3;
-    width: 32px;
-    height: 32px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin: 0 0 0 auto;
     padding: 0;
     border: 0;
-    background: none;
+    background: transparent;
+    color: var(--tdr-creative-modal-text);
     cursor: pointer;
 }
 
@@ -191,15 +244,11 @@ body.tdr-creative-modal-open {
 }
 
 .tdr-creative-modal__close span:first-child {
-    transform:
-        translate(-50%, -50%)
-        rotate(45deg);
+    transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .tdr-creative-modal__close span:last-child {
-    transform:
-        translate(-50%, -50%)
-        rotate(-45deg);
+    transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 
@@ -210,34 +259,60 @@ body.tdr-creative-modal-open {
 .tdr-creative-modal__details {
     max-width: 720px;
     margin-inline: auto;
+    padding: 10px 60px 60px;
+}
+
+.tdr-creative-modal__role {
+    margin: 0 0 8px;
+    text-align: left;
+    color: var(--tdr-creative-modal-accent);
+    font-family: var(--tdr-creative-font) !important;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
 }
 
 .tdr-creative-modal__name {
     margin: 0;
-    font-size: clamp(30px, 4vw, 48px);
-    line-height: 1;
-    text-transform: uppercase;
-}
-
-.tdr-creative-modal__role {
-    margin-top: 8px;
-    font-size: 20px;
+    text-align: left;
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--tdr-creative-modal-accent);
+    color: var(--tdr-creative-modal-text);
+    font-family: var(--tdr-creative-font) !important;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    line-height: 1.05;
     text-transform: uppercase;
 }
 
 .tdr-creative-modal__bio {
-    margin-top: 30px;
+    margin-top: 24px;
+}
+
+.tdr-creative-modal__bio,
+.tdr-creative-modal__bio p {
+    color: var(--tdr-creative-modal-text);
+    font-family: var(--tdr-creative-font) !important;
+    font-size: 17px;
+    line-height: 1.6;
 }
 
 .tdr-creative-modal__bio p {
-    margin:
-        0
-        0
-        1em;
+    margin: 0 0 1em;
 }
 
 .tdr-creative-modal__bio p:last-child {
     margin-bottom: 0;
+}
+
+.tdr-creative-modal__bio a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.tdr-creative-modal__bio-loading {
+    opacity: 0.6;
 }
 
 
@@ -252,9 +327,24 @@ body.tdr-creative-modal-open {
     margin-top: 30px;
 }
 
+.tdr-creative-modal__socials a {
+    color: var(--tdr-creative-modal-text);
+    font-family: var(--tdr-creative-font) !important;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-decoration: underline;
+    text-transform: uppercase;
+}
+
+.tdr-creative-modal__socials a:hover,
+.tdr-creative-modal__socials a:focus-visible {
+    color: var(--tdr-creative-modal-accent);
+}
+
 
 /* ------------------------------------------------------------
-   MODAL ARROWS
+   PREVIOUS / NEXT (sit on the overlay, outside the dialog)
    ------------------------------------------------------------ */
 
 .tdr-creative-modal__nav {
@@ -270,128 +360,159 @@ body.tdr-creative-modal-open {
     align-items: center;
     justify-content: center;
 
-    width: 52px;
+    width: 54px;
     height: 70px;
     padding: 0;
 
     border: 0;
     background: none;
-
-    font-size: 60px;
-    font-family: Arial, sans-serif;
-    font-weight: 300;
-    line-height: 1;
+    color: var(--tdr-creative-arrow);
 
     cursor: pointer;
     pointer-events: auto;
 
     transform: translateY(-50%);
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+.tdr-creative-modal__arrow span {
+    display: block;
+    font-family: Arial, sans-serif;
+    font-size: 64px;
+    font-weight: 300;
+    line-height: 1;
 }
 
 .tdr-creative-modal__arrow--prev {
-    left: 10px;
+    left: 14px;
 }
 
 .tdr-creative-modal__arrow--next {
-    right: 10px;
+    right: 14px;
+}
+
+.tdr-creative-modal__arrow:hover,
+.tdr-creative-modal__arrow:focus-visible {
+    opacity: 0.7;
+}
+
+.tdr-creative-modal__arrow--prev:hover {
+    transform: translate(-4px, -50%);
+}
+
+.tdr-creative-modal__arrow--next:hover {
+    transform: translate(4px, -50%);
 }
 
 
 /* ============================================================
-   MOBILE
+   TABLET — ignore PER ROW, two columns
    ============================================================ */
 
 @media (max-width: 767px) {
 
     /*
-     * Ignore the PER ROW grouping on mobile.
-     * The JS row wrappers remain in the DOM, but display: contents
-     * allows every creative card to participate in one continuous
-     * two-column grid.
+     * The JS row wrappers stay in the DOM, but display: contents
+     * lets every card join one continuous two-column grid.
      */
 
     .tdr-creative__grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px 16px;
+        gap: 32px 20px;
     }
 
     .tdr-creative__row {
         display: contents;
     }
 
-    .tdr-creative__card {
-        width: 100%;
-        min-width: 0;
+    /* Single-line credits still get the full width. */
+    .tdr-creative__row--single-line .tdr-creative__card {
+        grid-column: 1 / -1;
     }
 
-    /*
-     * On desktop, one-person rows suppress the automatic <br>
-     * between first and last name.
-     *
-     * Once the rows are flattened on mobile, restore that break
-     * so names fit properly inside their two-column card.
-     */
-
-    .tdr-creative__row[style*="--creative-columns: 1"] .tdr-creative__name br {
-        display: initial;
+    .tdr-creative__role {
+        font-size: 13px;
     }
 
-    .tdr-creative__row[style*="--creative-columns: 1"] .tdr-creative__last-name::before {
-        content: none;
+    .tdr-creative__name {
+        font-size: 18px;
     }
 
-
-    /* Modal */
-
-    .tdr-creative-modal__dialog {
-        width: calc(100% - 24px);
-        max-height: calc(100vh - 24px);
-        padding: 55px 30px 40px;
+    .tdr-creative-modal {
+        padding: 30px 60px;
     }
 
-    .tdr-creative-modal__arrow {
-        width: 34px;
-        font-size: 46px;
+    .tdr-creative-modal__details {
+        padding: 10px 40px 50px;
     }
 }
 
+
+/* ============================================================
+   MOBILE — one column
+   ============================================================ */
 
 @media (max-width: 500px) {
 
-    /*
-     * Continue the flattened layout,
-     * but switch everything to one column.
-     */
-
     .tdr-creative__grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 18px 16px;
-    }
-    .tdr-creative__role {
-        font-size: 18px;
+        gap: 22px;
     }
 
-    .tdr-creative__name {
-        font-size: 22px;
-    }   
-    .tdr-creative {
-        padding-top: 25px;
-    } 
-    .tdr-creative__name br {
-        display: none !important;
+    .tdr-creative-modal {
+        padding: 12px;
     }
-    .tdr-creative__name .tdr-creative__last-name {
-        margin: 0 6px;
+
+    .tdr-creative-modal__dialog {
+        max-height: calc(100dvh - 24px);
+    }
+
+    .tdr-creative-modal__details {
+        padding: 0 30px 35px;
+    }
+
+    .tdr-creative-modal__role {
+        font-size: 15px;
+    }
+
+    .tdr-creative-modal__bio,
+    .tdr-creative-modal__bio p {
+        font-size: 16px;
+    }
+
+    /* No room beside the dialog: arrows sit on its edges. */
+    .tdr-creative-modal__arrow {
+        width: 24px;
+        height: 54px;
+        color: var(--tdr-creative-modal-text);
+    }
+
+    .tdr-creative-modal__arrow span {
+        font-size: 40px;
+    }
+
+    .tdr-creative-modal__arrow--prev {
+        left: 13px;
+    }
+
+    .tdr-creative-modal__arrow--next {
+        right: 13px;
     }
 }
 
-@media (max-width: 415px) {
-    .tdr-creative__role {
-        font-size: 14px;
-    }
 
-    .tdr-creative__name {
-        font-size: 18px;
-    }    
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tdr-creative-modal,
+    .tdr-creative-modal__arrow,
+    .tdr-creative__card--has-bio .tdr-creative__button {
+        transition: none;
+    }
 }
