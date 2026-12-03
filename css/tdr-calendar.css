@@ -85,6 +85,8 @@
   text-transform: uppercase;
   font-size: 39px;
   font-weight: 700;
+  position: relative;
+  top: 0.07em;
 }
 
 .tdr-calendar__prev,
@@ -101,8 +103,6 @@
   border-radius: 50%;
   color: #ffffff;
   cursor: pointer;
-
-  transition: background-color var(--cal-speed) ease;
 }
 
 .tdr-calendar__prev::before,
@@ -117,18 +117,13 @@
   transition: transform var(--cal-speed) ease;
 }
 
-/* The glyph is a rotated corner, so nudging it back along its own diagonal is
-   what optically centres it in the round hit target. */
-.tdr-calendar__prev::before { transform: rotate(-135deg) translate(-2px, -2px); }
-.tdr-calendar__next::before { transform: rotate(45deg) translate(-2px, -2px); }
+.tdr-calendar__prev::before { transform: translateX(3px) rotate(-135deg); }
+.tdr-calendar__next::before { transform: translateX(-3px) rotate(45deg); }
 
 .tdr-calendar__prev:hover:not(:disabled),
 .tdr-calendar__next:hover:not(:disabled) {
   background: var(--cal-dark-day);
 }
-
-.tdr-calendar__prev:hover:not(:disabled)::before { transform: rotate(-135deg) translate(0, 0); }
-.tdr-calendar__next:hover:not(:disabled)::before { transform: rotate(45deg) translate(-4px, -4px); }
 
 .tdr-calendar__prev:disabled,
 .tdr-calendar__next:disabled {
@@ -551,12 +546,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tdr-calendar__link,
   .tdr-calendar__prev,
-  .tdr-calendar__next,
-  .tdr-calendar__prev::before,
-  .tdr-calendar__next::before {
+  .tdr-calendar__next {
     transition: none;
   }
-
-  .tdr-calendar__prev:hover:not(:disabled)::before { transform: rotate(-135deg) translate(-2px, -2px); }
-  .tdr-calendar__next:hover:not(:disabled)::before { transform: rotate(45deg) translate(-2px, -2px); }
 }
