@@ -48,8 +48,6 @@ h3.subheader {
   max-width: 900px;
   margin: 10px auto 6px auto;
   padding: 50px;
-  border: 1px solid white;
-  box-shadow: 5px 5px 10px #000;
 }
 
 .calendar-box h2.boxtitle {

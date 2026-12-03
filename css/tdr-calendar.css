@@ -456,6 +456,10 @@
   .tdr-calendar__list-day .tdr-calendar__link {
 	background: #fff;
   }
+  	.tdr-calendar__link:hover,
+	.tdr-calendar__link:focus-visible {
+		color: #233658;
+	}
 }
 
 /* ------------------------------------------------------------------ *
