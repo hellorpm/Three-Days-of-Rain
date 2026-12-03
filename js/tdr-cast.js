@@ -26,7 +26,7 @@
     // ------------------------------------------------------------
 
     const config = {
-        sheetId: '19QAEno8goOYyxhKlsl3Q8SpZRmsWZXRYaazUUkrJIjk',
+        sheetId: '1C64FsfoxaKCvtEVciCeZi3yTnqryDbvtB3EdSzqNWqM',
         sheetName: 'Cast',
         apiKey: 'AIzaSyDbiZYZBlzvpHdDUWtVs76H3akcKuD-qQE',
         range: 'A:J',
