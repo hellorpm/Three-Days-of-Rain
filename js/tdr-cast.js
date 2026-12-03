@@ -26,7 +26,7 @@
     // ------------------------------------------------------------
 
     const config = {
-        sheetId: '1C64FsfoxaKCvtEVciCeZi3yTnqryDbvtB3EdSzqNWqM',
+        sheetId: '19QAEno8goOYyxhKlsl3Q8SpZRmsWZXRYaazUUkrJIjk',
         sheetName: 'Cast',
         apiKey: 'AIzaSyDbiZYZBlzvpHdDUWtVs76H3akcKuD-qQE',
         range: 'A:J',
@@ -769,6 +769,20 @@
         if (!grid) {
             return;
         }
+
+        // Columns = cast size, up to 4. With 3 cast members the
+        // cards split the row three ways instead of leaving room
+        // for a 4th; bigger casts wrap at 4 per row.
+        grid.style.setProperty(
+            '--tdr-cast-columns',
+            Math.max(
+                1,
+                Math.min(
+                    4,
+                    people.length
+                )
+            )
+        );
 
         grid.innerHTML =
             people
