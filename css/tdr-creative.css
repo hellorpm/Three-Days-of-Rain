@@ -102,7 +102,7 @@ button.tdr-creative__button {
     margin: 0 0 4px;
     color: inherit;
     font-family: var(--tdr-creative-font) !important;
-    font-size: clamp(11px, 1vw, 14px);
+    font-size: 14px;
     font-weight: 400;
     letter-spacing: 0.04em;
     line-height: 1.15;
@@ -113,7 +113,7 @@ button.tdr-creative__button {
     margin: 0;
     color: inherit;
     font-family: var(--tdr-creative-font) !important;
-    font-size: clamp(15px, 1.5vw, 21px);
+    font-size: 21px;
     font-weight: 700;
     letter-spacing: 0.01em;
     line-height: 1.1;
@@ -408,6 +408,39 @@ body.tdr-creative-modal-open {
 
 
 /* ============================================================
+   NARROW DESKTOP — rows of 4+ drop to 3 columns
+   Font size stays fixed; columns step down instead. Rows switch
+   to centered flex-wrap so a leftover card (e.g. the 4th of 4)
+   sits centered on its own line instead of hugging the left.
+   ============================================================ */
+
+@media (max-width: 1024px) {
+
+    .tdr-creative__row--4,
+    .tdr-creative__row--5,
+    .tdr-creative__row--6 {
+        --tdr-creative-col-gap: 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 28px var(--tdr-creative-col-gap);
+        max-width: none;
+    }
+
+    .tdr-creative__row--4 > .tdr-creative__card,
+    .tdr-creative__row--5 > .tdr-creative__card,
+    .tdr-creative__row--6 > .tdr-creative__card {
+        flex: 0 0 calc((100% - 2 * var(--tdr-creative-col-gap)) / 3);
+    }
+
+    /* Rows of 3 take the full width so they line up with the above. */
+    .tdr-creative__row--3 {
+        max-width: none;
+    }
+}
+
+
+/* ============================================================
    TABLET — ignore PER ROW, two columns
    ============================================================ */
 
@@ -431,14 +464,6 @@ body.tdr-creative-modal-open {
     /* Single-line credits still get the full width. */
     .tdr-creative__row--single-line .tdr-creative__card {
         grid-column: 1 / -1;
-    }
-
-    .tdr-creative__role {
-        font-size: 13px;
-    }
-
-    .tdr-creative__name {
-        font-size: 18px;
     }
 
     .tdr-creative-modal {
