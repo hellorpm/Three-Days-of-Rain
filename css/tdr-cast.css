@@ -121,7 +121,7 @@ button.tdr-cast__button:hover .tdr-cast__image {
     margin: 0;
     color: inherit;
     font-family: var(--tdr-cast-font) !important;
-    font-size: 17px;
+    font-size: 21px;
     font-weight: 700;
     letter-spacing: 0.02em;
     line-height: 1.15;
@@ -132,7 +132,7 @@ button.tdr-cast__button:hover .tdr-cast__image {
     margin: 3px 0 0;
     color: inherit;
     font-family: var(--tdr-cast-font) !important;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
     letter-spacing: 0.04em;
     line-height: 1.2;

@@ -22,6 +22,7 @@ const CSS = [
 	"css/tdr-menu.css",
 	"css/tdr-cast.css",
 	"css/tdr-creative.css",
+	"css/tdr-producers.css",
 	"css/tdr-misc.css",
 ];
 
@@ -33,6 +34,7 @@ const JS = [
 	"js/tdr-menu.js",
 	"js/tdr-cast.js",
 	"js/tdr-creative.js",
+	"js/tdr-producers.js",
 ];
 
 // Source files that are deliberately NOT in the bundles (loaded separately).
